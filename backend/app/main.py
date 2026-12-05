@@ -1,12 +1,28 @@
-﻿from fastapi import FastAPI
+﻿
+from pathlib import Path
+
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
 from app.core.config import settings
 from app.database.session import engine
+
 from app.api.endpoints.auth import router as auth_router
+from app.api.endpoints.countries import router as countries_router
+from app.api.endpoints.tours import router as tours_router
+from app.api.endpoints.clients import router as clients_router
+from app.api.endpoints.images import router as images_router
+from app.api.endpoints.account import router as account_router
 
 
+# папка для загруженных изображений
+UPLOAD_DIR = Path(__file__).resolve().parent.parent / "uploads"
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+
+# создание приложения
 app = FastAPI(
     title="ComfortOtdyh API",
     description="REST API информационной системы туристической компании «КомфортОтдых»",
@@ -28,13 +44,24 @@ app.add_middleware(
 )
 
 
-# подключение маршрутов авторизации
-app.include_router(
-    auth_router,
-    prefix="/api"
+# подключение изображений
+app.mount(
+    "/uploads",
+    StaticFiles(directory=UPLOAD_DIR),
+    name="uploads"
 )
 
 
+# подключение маршрутов
+app.include_router(auth_router, prefix="/api")
+app.include_router(countries_router, prefix="/api")
+app.include_router(tours_router, prefix="/api")
+app.include_router(clients_router, prefix="/api")
+app.include_router(images_router, prefix="/api")
+app.include_router(account_router, prefix="/api")
+
+
+# главная страница API
 @app.get("/")
 async def root():
     return {
@@ -43,6 +70,7 @@ async def root():
     }
 
 
+# информация об API
 @app.get("/api")
 async def api_info():
     return {
@@ -52,6 +80,7 @@ async def api_info():
     }
 
 
+# проверка работоспособности сервера
 @app.get("/api/health")
 async def health_check():
     return {
@@ -60,6 +89,7 @@ async def health_check():
     }
 
 
+# проверка подключения к базе данных
 @app.get("/api/health/db")
 async def database_health_check():
     try:
@@ -71,9 +101,8 @@ async def database_health_check():
             "database": "connected"
         }
 
-    except Exception as error:
+    except Exception:
         return {
             "status": "error",
-            "database": "disconnected",
-            "details": str(error)
+            "database": "disconnected"
         }

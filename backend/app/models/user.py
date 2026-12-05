@@ -1,3 +1,4 @@
+
 from datetime import datetime
 
 from sqlalchemy import Boolean, DateTime, String, func
@@ -25,6 +26,13 @@ class User(Base):
 
     hashed_password: Mapped[str] = mapped_column(
         String(255),
+        nullable=False
+    )
+
+    role: Mapped[str] = mapped_column(
+        String(20),
+        default="client",
+        server_default="client",
         nullable=False
     )
 

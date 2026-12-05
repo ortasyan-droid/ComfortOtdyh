@@ -2,7 +2,10 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
+
 import './assets/main.css'
+import './assets/home.css'
+import './assets/admin.css'
 
 createApp(App)
   .use(router)

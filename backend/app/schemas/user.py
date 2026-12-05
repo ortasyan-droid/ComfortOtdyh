@@ -1,3 +1,4 @@
+
 from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
@@ -18,6 +19,7 @@ class UserResponse(BaseModel):
     id: int
     email: EmailStr
     full_name: str
+    role: str
     is_active: bool
     created_at: datetime
 
@@ -27,6 +29,8 @@ class UserResponse(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
+    role: str
+    full_name: str
 
 
 class TokenData(BaseModel):

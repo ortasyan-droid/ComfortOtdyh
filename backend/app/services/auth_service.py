@@ -1,3 +1,4 @@
+
 from sqlalchemy.orm import Session
 
 from app.models.user import User
@@ -18,7 +19,8 @@ def register_user(db: Session, user_data: UserCreate):
     user = User(
         email=user_data.email,
         full_name=user_data.full_name,
-        hashed_password=hash_password(user_data.password)
+        hashed_password=hash_password(user_data.password),
+        role="client"
     )
 
     db.add(user)
@@ -50,5 +52,7 @@ def login_user(user: User):
 
     return {
         "access_token": access_token,
-        "token_type": "bearer"
+        "token_type": "bearer",
+        "role": user.role,
+        "full_name": user.full_name
     }

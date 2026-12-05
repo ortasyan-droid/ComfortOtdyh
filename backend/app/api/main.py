@@ -1,7 +1,16 @@
-from sqlalchemy import text
-from app.database.session import engine
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+
+from app.database.session import engine
+
+from app.api.endpoints.auth import router as auth_router
+from app.api.endpoints.countries import router as countries_router
+from app.api.endpoints.tours import router as tours_router
+from app.api.endpoints.clients import router as clients_router
+from app.api.endpoints.account import router as account_router
+
 
 # создание приложения
 app = FastAPI(
@@ -11,6 +20,7 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc"
 )
+
 
 # настройка cors
 app.add_middleware(
@@ -23,6 +33,14 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"]
 )
+
+
+# подключение маршрутов
+app.include_router(auth_router, prefix="/api")
+app.include_router(countries_router, prefix="/api")
+app.include_router(tours_router, prefix="/api")
+app.include_router(clients_router, prefix="/api")
+app.include_router(account_router, prefix="/api")
 
 
 # главная страница api
@@ -60,6 +78,9 @@ async def api_info():
         ],
         "documentation": "/docs"
     }
+
+
+# проверка подключения к базе данных
 @app.get("/api/health/db")
 async def database_health_check():
     try:
@@ -71,9 +92,8 @@ async def database_health_check():
             "database": "connected"
         }
 
-    except Exception as error:
+    except Exception:
         return {
             "status": "error",
-            "database": "disconnected",
-            "details": str(error)
+            "database": "disconnected"
         }
